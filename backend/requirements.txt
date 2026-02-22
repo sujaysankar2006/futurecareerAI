@@ -1,0 +1,40 @@
+# Career Fit AI Backend Dependencies
+
+# Core Framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# Requefastapi
+uvicorn
+pydantic
+python-multipart
+httpx
+openai
+google-generativeai
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt>=0.0.6
+httpx>=0.25.0
+
+# Request Handling
+python-multipart>=0.0.6
+httpx>=0.25.0
+
+# Data Validation
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# AI/ML
+openai>=1.6.0
+
+# Utilities
+python-dotenv>=1.0.0
+
+# PDF Parsing (optional, for production)
+# PyPDF2>=3.0.0
+# python-docx>=1.0.0
+google-auth
+google-auth-oauthlib
+# Database
+motor>=3.3.0
+pymongo>=4.6.0

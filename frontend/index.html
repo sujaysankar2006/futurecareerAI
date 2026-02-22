@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Career Fit AI - Your AI-powered career guidance assistant for students and fresh graduates">
+    <title>Career Fit AI - Smart Career Guidance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/additional.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <span class="logo-text">CareerFit<span class="accent">AI</span></span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#assessment" class="nav-link">Assessment</a></li>
+                <li><a href="#resume" class="nav-link">Resume</a></li>
+                <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
+                <li><a href="#interview-prep" class="nav-link">Interview Prep</a></li>
+                <li><a href="#jobs" class="nav-link">Jobs</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn btn-primary btn-sm" id="authBtn" onclick="showAuthModal()"
+                    style="padding: 0.4rem 1rem; margin-right: 0.5rem;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="notification-bell" id="notificationBell" title="Job Alerts">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge">3</span>
+                </button>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+            <div class="mobile-menu-btn" id="mobileMenuBtn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h4><i class="fas fa-bell"></i> Job Alerts</h4>
+            <button class="close-panel" id="closeNotifications"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <!-- Notifications will be populated by JavaScript -->
+        </div>
+        <div class="notification-footer">
+            <button class="btn btn-outline btn-sm" id="subscribeAlerts">
+                <i class="fas fa-cog"></i> Manage Preferences
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-star"></i>
+                <span>AI-Powered Career Guidance</span>
+            </div>
+            <h1 class="hero-title">
+                Find Your <span class="gradient-text">Perfect Career</span> Path
+            </h1>
+            <p class="hero-subtitle">
+                Stop wasting time on random job applications. Let AI analyze your skills,
+                optimize your resume, and guide you to the right opportunities.
+            </p>
+            <div class="hero-cta">
+                <button class="btn btn-primary" onclick="scrollToSection('assessment')">
+                    <i class="fas fa-play"></i>
+                    Start Assessment
+                </button>
+                <button class="btn btn-secondary" onclick="scrollToSection('resume')">
+                    <i class="fas fa-file-alt"></i>
+                    Analyze Resume
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="10000">0</span>
+                    <span class="stat-label">Students Guided</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="95">0</span>
+                    <span class="stat-label">% Match Accuracy</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="500">0</span>
+                    <span class="stat-label">Companies Listed</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="orbit-container">
+                <div class="center-circle">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="orbit orbit-1">
+                    <div class="orbit-item"><i class="fas fa-code"></i></div>
+                </div>
+                <div class="orbit orbit-2">
+                    <div class="orbit-item"><i class="fas fa-chart-line"></i></div>
+                </div>
+                <div class="orbit orbit-3">
+                    <div class="orbit-item"><i class="fas fa-robot"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Career Assessment Section -->
+    <section class="section assessment-section" id="assessment">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Step 1</span>
+                <h2 class="section-title">Career <span class="gradient-text">Assessment</span></h2>
+                <p class="section-subtitle">Answer a few questions to help us understand your profile</p>
+            </div>
+
+            <div class="assessment-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <div class="progress-steps">
+                        <span class="step active" data-step="1">1</span>
+                        <span class="step" data-step="2">2</span>
+                        <span class="step" data-step="3">3</span>
+                        <span class="step" data-step="4">4</span>
+                        <span class="step" data-step="5">5</span>
+                        <span class="step" data-step="6">6</span>
+                    </div>
+                </div>
+
+                <form class="assessment-form" id="assessmentForm">
+                    <!-- Question 1: Student/Graduate -->
+                    <div class="question-card active" data-question="1">
+                        <div class="question-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <h3>What's your current status?</h3>
+                        <div class="options-grid">
+                            <label class="option-card">
+                                <input type="radio" name="status" value="student" required>
+                                <div class="option-content">
+                                    <i class="fas fa-book-open"></i>
+                                    <span>Student</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="status" value="graduate">
+                                <div class="option-content">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <span>Graduate</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="status" value="working">
+                                <div class="option-content">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span>Working Professional</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 2: Programming Knowledge -->
+                    <div class="question-card" data-question="2">
+                        <div class="question-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <h3>Do you know programming?</h3>
+                        <div class="options-grid">
+                            <label class="option-card">
+                                <input type="radio" name="knowsProgramming" value="yes" required>
+                                <div class="option-content">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Yes</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="knowsProgramming" value="learning">
+                                <div class="option-content">
+                                    <i class="fas fa-spinner"></i>
+                                    <span>Learning</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="knowsProgramming" value="no">
+                                <div class="option-content">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span>No</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="programmingLanguages" style="display: none;">
+                            <h4>Select languages/tools you know:</h4>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="python"><span>Python</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="javascript"><span>JavaScript</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="java"><span>Java</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="cpp"><span>C++</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="sql"><span>SQL</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="react"><span>React</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="nodejs"><span>Node.js</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="aws"><span>AWS</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="docker"><span>Docker</span></label>
+                                <label class="checkbox-item"><input type="checkbox" name="languages"
+                                        value="git"><span>Git</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 3: Interests -->
+                    <div class="question-card" data-question="3">
+                        <div class="question-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>What are your interests?</h3>
+                        <p class="question-hint">Select all that apply</p>
+                        <div class="interest-grid">
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="backend">
+                                <div class="interest-content">
+                                    <i class="fas fa-server"></i>
+                                    <span>Backend Development</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="frontend">
+                                <div class="interest-content">
+                                    <i class="fas fa-palette"></i>
+                                    <span>Frontend Development</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="fullstack">
+                                <div class="interest-content">
+                                    <i class="fas fa-layer-group"></i>
+                                    <span>Full Stack</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="aiml">
+                                <div class="interest-content">
+                                    <i class="fas fa-brain"></i>
+                                    <span>AI/ML</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="datascience">
+                                <div class="interest-content">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span>Data Science</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="devops">
+                                <div class="interest-content">
+                                    <i class="fas fa-infinity"></i>
+                                    <span>DevOps</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="cybersecurity">
+                                <div class="interest-content">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Cybersecurity</span>
+                                </div>
+                            </label>
+                            <label class="interest-card">
+                                <input type="checkbox" name="interests" value="mobile">
+                                <div class="interest-content">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <span>Mobile Dev</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 4: Experience -->
+                    <div class="question-card" data-question="4">
+                        <div class="question-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <h3>Do you have projects or internship experience?</h3>
+                        <div class="options-grid">
+                            <label class="option-card">
+                                <input type="radio" name="experience" value="projects_internship" required>
+                                <div class="option-content">
+                                    <i class="fas fa-star"></i>
+                                    <span>Both Projects & Internship</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="experience" value="projects_only">
+                                <div class="option-content">
+                                    <i class="fas fa-project-diagram"></i>
+                                    <span>Projects Only</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="experience" value="internship_only">
+                                <div class="option-content">
+                                    <i class="fas fa-id-badge"></i>
+                                    <span>Internship Only</span>
+                                </div>
+                            </label>
+                            <label class="option-card">
+                                <input type="radio" name="experience" value="none">
+                                <div class="option-content">
+                                    <i class="fas fa-seedling"></i>
+                                    <span>No Experience Yet</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="experience-details" id="experienceDetails" style="display: none;">
+                            <textarea name="experienceDescription"
+                                placeholder="Briefly describe your projects or internship experience..."
+                                rows="4"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Question 5: Graduation Year -->
+                    <div class="question-card" data-question="5">
+                        <div class="question-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h3>Which year are you graduating?</h3>
+                        <div class="year-selector">
+                            <label class="year-option"><input type="radio" name="graduationYear" value="2024"
+                                    required><span>2024</span></label>
+                            <label class="year-option"><input type="radio" name="graduationYear"
+                                    value="2025"><span>2025</span></label>
+                            <label class="year-option"><input type="radio" name="graduationYear"
+                                    value="2026"><span>2026</span></label>
+                            <label class="year-option"><input type="radio" name="graduationYear"
+                                    value="2027"><span>2027</span></label>
+                            <label class="year-option"><input type="radio" name="graduationYear"
+                                    value="already"><span>Already Graduated</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Question 6: Dream Company -->
+                    <div class="question-card" data-question="6">
+                        <div class="question-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3>What's your dream company type?</h3>
+                        <div class="company-grid">
+                            <label class="company-card">
+                                <input type="checkbox" name="companyType" value="faang">
+                                <div class="company-content">
+                                    <div class="company-logos">
+                                        <i class="fab fa-google"></i>
+                                        <i class="fab fa-amazon"></i>
+                                        <i class="fab fa-microsoft"></i>
+                                    </div>
+                                    <span>FAANG / Big Tech</span>
+                                </div>
+                            </label>
+                            <label class="company-card">
+                                <input type="checkbox" name="companyType" value="product">
+                                <div class="company-content">
+                                    <i class="fas fa-box"></i>
+                                    <span>Product-Based</span>
+                                </div>
+                            </label>
+                            <label class="company-card">
+                                <input type="checkbox" name="companyType" value="service">
+                                <div class="company-content">
+                                    <i class="fas fa-cogs"></i>
+                                    <span>Service-Based</span>
+                                </div>
+                            </label>
+                            <label class="company-card">
+                                <input type="checkbox" name="companyType" value="startup">
+                                <div class="company-content">
+                                    <i class="fas fa-rocket"></i>
+                                    <span>Startups</span>
+                                </div>
+                            </label>
+                            <label class="company-card">
+                                <input type="checkbox" name="companyType" value="mnc">
+                                <div class="company-content">
+                                    <i class="fas fa-globe"></i>
+                                    <span>MNC</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="dream-company-input">
+                            <input type="text" name="dreamCompany"
+                                placeholder="Specific dream company? (e.g., Google, Microsoft)">
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline" id="prevBtn" style="visibility: hidden;">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button type="button" class="btn btn-primary" id="nextBtn">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                            <i class="fas fa-check"></i> Get My Career Analysis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section (Hidden by default) -->
+    <section class="section results-section" id="results" style="display: none;">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Your Results</span>
+                <h2 class="section-title">Career <span class="gradient-text">Recommendations</span></h2>
+            </div>
+            <div class="results-container" id="resultsContainer">
+                <!-- Results will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Resume Analyzer Section -->
+    <section class="section resume-section" id="resume">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Step 2</span>
+                <h2 class="section-title">Resume <span class="gradient-text">Analyzer</span></h2>
+                <p class="section-subtitle">Upload your resume for AI-powered analysis and optimization</p>
+            </div>
+
+            <div class="resume-container">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Drop your resume here</h3>
+                    <p>or click to browse</p>
+                    <span class="supported-formats">Supports PDF, DOC, DOCX</span>
+                    <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" hidden>
+                </div>
+
+                <div class="job-description-input" style="margin-top: 20px; width: 100%;">
+                    <label for="jobDescription" style="display: block; margin-bottom: 10px; font-weight: 500;">
+                        Paste Job Description (Optional)
+                    </label>
+                    <textarea id="jobDescription"
+                        placeholder="Paste the job description here for a more accurate ATS analysis..."
+                        style="width: 100%; height: 150px; padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--bg-tertiary); color: var(--text-primary); resize: vertical; font-family: inherit; transition: all 0.3s ease;"></textarea>
+                </div>
+
+                <div class="resume-preview" id="resumePreview" style="display: none;">
+                    <div class="file-info">
+                        <i class="fas fa-file-pdf"></i>
+                        <span id="fileName"></span>
+                        <button class="remove-file" id="removeFile"><i class="fas fa-times"></i></button>
+                    </div>
+                    <button class="btn btn-primary" id="analyzeBtn">
+                        <i class="fas fa-search"></i> Analyze Resume
+                    </button>
+                </div>
+
+                <div class="analysis-results" id="analysisResults" style="display: none;">
+                    <div class="analysis-grid">
+                        <div class="analysis-card score-card">
+                            <div class="score-ring">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="score-bg" cx="50" cy="50" r="45"></circle>
+                                    <circle class="score-fill" cx="50" cy="50" r="45" id="scoreCircle"></circle>
+                                </svg>
+                                <div class="score-value" id="resumeScore">0</div>
+                            </div>
+                            <h4>ATS Score</h4>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-check-circle"></i> Skills Found</h4>
+                            <div class="skills-list" id="skillsList"></div>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Missing Keywords</h4>
+                            <div class="missing-keywords" id="missingKeywords"></div>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-lightbulb"></i> Recommendations</h4>
+                            <ul class="recommendations-list" id="recommendationsList"></ul>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="optimizeBtn">
+                        <i class="fas fa-magic"></i> Generate Optimized Resume
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Roadmap Section -->
+    <section class="section roadmap-section" id="roadmap">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Step 3</span>
+                <h2 class="section-title">Learning <span class="gradient-text">Roadmap</span></h2>
+                <p class="section-subtitle">Personalized timeline to reach your career goals</p>
+            </div>
+
+            <div class="roadmap-selector">
+                <button class="roadmap-tab active" data-role="fullstack">Full Stack</button>
+                <button class="roadmap-tab" data-role="backend">Backend</button>
+                <button class="roadmap-tab" data-role="aiml">AI/ML</button>
+                <button class="roadmap-tab" data-role="devops">DevOps</button>
+                <button class="roadmap-tab" data-role="datascience">Data Science</button>
+            </div>
+
+            <div class="roadmap-timeline" id="roadmapTimeline">
+                <!-- Roadmap will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Interview Preparation Hub -->
+    <section class="section prep-section" id="interview-prep">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Interview Hub</span>
+                <h2 class="section-title">Interview <span class="gradient-text">Preparation</span></h2>
+                <p class="section-subtitle">100% free & publicly accessible resources — no premium, no paywall</p>
+            </div>
+
+            <div class="prep-grid">
+                <!-- 1. DSA Practice -->
+                <div class="prep-card" data-section="dsa">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #f59e0b, #ef4444);"><i
+                                class="fas fa-code"></i></div>
+                        <h3>DSA Practice</h3>
+                        <p>Structured problem sets and roadmaps to crack coding rounds.</p>
+                        <div class="prep-links">
+                            <a href="https://leetcode.com/problem-list/top-interview-questions/" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('dsa')">LeetCode Top Questions <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://neetcode.io/roadmap" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('dsa')">NeetCode Roadmap <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://github.com/yangshun/tech-interview-handbook" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('dsa')">Blind 75 (GitHub) <i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-dsa">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Aptitude Preparation -->
+                <div class="prep-card" data-section="aptitude">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #3b82f6, #06b6d4);"><i
+                                class="fas fa-calculator"></i></div>
+                        <h3>Aptitude Preparation</h3>
+                        <p>Numerical, verbal & logical reasoning for placements.</p>
+                        <div class="prep-links">
+                            <a href="https://www.indiabix.com/aptitude/questions-and-answers/" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('aptitude')">IndiaBIX Aptitude <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://www.geeksforgeeks.org/aptitude-questions-and-answers/" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('aptitude')">GFG Aptitude <i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-aptitude">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. System Design -->
+                <div class="prep-card" data-section="system-design">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);"><i
+                                class="fas fa-project-diagram"></i></div>
+                        <h3>System Design</h3>
+                        <p>Learn scalable architecture, distributed systems & HLD/LLD.</p>
+                        <div class="prep-links">
+                            <a href="https://github.com/donnemartin/system-design-primer" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('system-design')">System Design Primer <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://blog.bytebytego.com/" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('system-design')">ByteByteGo Blog <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://www.geeksforgeeks.org/system-design-tutorial/" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('system-design')">GFG System Design <i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-system-design">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Coding Practice -->
+                <div class="prep-card" data-section="coding">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i
+                                class="fas fa-laptop-code"></i></div>
+                        <h3>Coding Practice</h3>
+                        <p>Solve problems on world-class coding platforms daily.</p>
+                        <div class="prep-links">
+                            <a href="https://leetcode.com/" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('coding')">LeetCode <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://www.hackerrank.com/" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('coding')">HackerRank <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://www.codingninjas.com/studio" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('coding')">CodeStudio <i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-coding">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Communication Skills -->
+                <div class="prep-card" data-section="communication">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #f43f5e, #fb923c);"><i
+                                class="fas fa-comments"></i></div>
+                        <h3>Communication Skills</h3>
+                        <p>Free courses and resources to ace your HR rounds.</p>
+                        <div class="prep-links">
+                            <a href="https://www.coursera.org/courses?query=communication%20skills" target="_blank"
+                                class="prep-link-btn" onclick="saveLastVisited('communication')">Coursera (Audit Free)
+                                <i class="fas fa-external-link-alt"></i></a>
+                            <a href="https://www.youtube.com/results?search_query=communication+skills+interview"
+                                target="_blank" class="prep-link-btn" onclick="saveLastVisited('communication')">YouTube
+                                Playlists <i class="fas fa-external-link-alt"></i></a>
+                            <a href="https://www.toastmasters.org/resources" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('communication')">Toastmasters <i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-communication">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Mock Interviews -->
+                <div class="prep-card" data-section="mock">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #6366f1, #a855f7);"><i
+                                class="fas fa-users"></i></div>
+                        <h3>Mock Interviews</h3>
+                        <p>Practice live with peers in free simulated interview sessions.</p>
+                        <div class="prep-links">
+                            <a href="https://www.pramp.com/" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('mock')">Pramp <i class="fas fa-external-link-alt"></i></a>
+                            <a href="https://interviewing.io/" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('mock')">Interviewing.io <i
+                                    class="fas fa-external-link-alt"></i></a>
+                            <a href="https://blog.gainlo.co/" target="_blank" class="prep-link-btn"
+                                onclick="saveLastVisited('mock')">Gainlo Blog <i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-mock">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. Resume & JD Analysis -->
+                <div class="prep-card clickable" data-section="resume-jd"
+                    onclick="handlePrepClick('https://cultivatedculture.com/resume-scanner/', 'resume-jd')">
+                    <div class="prep-card-content">
+                        <div class="prep-icon" style="background: linear-gradient(135deg, #14b8a6, #0ea5e9);"><i
+                                class="fas fa-file-alt"></i></div>
+                        <h3>Resume & JD Analysis <i class="fas fa-external-link-alt"></i></h3>
+                        <p>ResyMatch — free ATS resume scanner & job description match tool.</p>
+                        <div class="prep-footer">
+                            <label class="checkbox-container" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="mark-resume-jd">
+                                <span class="checkmark"></span>
+                                Mark as Practicing
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Jobs Section -->
+    <section class="section jobs-section" id="jobs">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Opportunities</span>
+                <h2 class="section-title">Jobs & <span class="gradient-text">Internships</span></h2>
+                <p class="section-subtitle">Fresher-friendly opportunities updated daily</p>
+            </div>
+
+            <!-- Career Portals Grid -->
+            <div class="career-portals-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 3rem;">
+                <a href="https://www.zoho.com/careers" target="_blank" class="portal-card"
+                    style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid var(--border-color); text-decoration: none; transition: transform 0.3s ease;">
+                    <h4 style="margin: 0; color: var(--text-primary);">Zoho</h4>
+                    <span style="font-size: 0.8rem; color: var(--primary);">Open Careers →</span>
+                </a>
+                <a href="https://www.tcs.com/careers" target="_blank" class="portal-card"
+                    style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid var(--border-color); text-decoration: none; transition: transform 0.3s ease;">
+                    <h4 style="margin: 0; color: var(--text-primary);">TCS</h4>
+                    <span style="font-size: 0.8rem; color: var(--primary);">iBegin Portal →</span>
+                </a>
+                <a href="https://www.techmahindra.com/en-in/careers/" target="_blank" class="portal-card"
+                    style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid var(--border-color); text-decoration: none; transition: transform 0.3s ease;">
+                    <h4 style="margin: 0; color: var(--text-primary);">Tech Mahindra</h4>
+                    <span style="font-size: 0.8rem; color: var(--primary);">Explore Jobs →</span>
+                </a>
+                <a href="https://www.tesla.com/careers" target="_blank" class="portal-card"
+                    style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid var(--border-color); text-decoration: none; transition: transform 0.3s ease;">
+                    <h4 style="margin: 0; color: var(--text-primary);">Tesla</h4>
+                    <span style="font-size: 0.8rem; color: var(--primary);">Join Tesla →</span>
+                </a>
+                <a href="https://www.infosys.com/careers" target="_blank" class="portal-card"
+                    style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid var(--border-color); text-decoration: none; transition: transform 0.3s ease;">
+                    <h4 style="margin: 0; color: var(--text-primary);">Infosys</h4>
+                    <span style="font-size: 0.8rem; color: var(--primary);">Careers Hub →</span>
+                </a>
+            </div>
+
+            <div class="job-search-container"
+                style="max-width: 600px; margin: 0 auto 1.5rem; display: flex; gap: 1rem;">
+                <input type="text" id="jobSearchInput"
+                    placeholder="Search for jobs (e.g. 'Software Engineer', 'Ubisoft')"
+                    style="flex: 1; padding: 0.8rem 1.2rem; border-radius: 50px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary);">
+                <button class="btn btn-primary" id="jobSearchBtn" style="border-radius: 50px; padding: 0 1.5rem;"><i
+                        class="fas fa-search"></i></button>
+            </div>
+
+
+
+            <div id="offlineNotice"
+                style="display: none; max-width: 600px; margin: 0 auto 1.5rem; padding: 0.75rem 1.5rem; border-radius: 12px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: #f59e0b; text-align: center; font-size: 0.9rem;">
+                <i class="fas fa-wifi-slash" style="margin-right: 8px;"></i> Showing offline results due to slow
+                connection or API limits.
+            </div>
+
+            <div class="jobs-filters">
+                <div class="filter-group">
+                    <select id="sectorFilter">
+                        <option value="all">All Sectors</option>
+                        <option value="software">Software</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="nurse">Nurse</option>
+                        <option value="lawyer">Lawyer</option>
+                        <option value="technician">Technician</option>
+                        <option value="accountant">Accountant</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="dateFilter">
+                        <option value="all">Any Time</option>
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="last 3 days">Last 3 Days</option>
+                        <option value="7days">Last Week</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="jobTypeFilter">
+                        <option value="all">All Types</option>
+                        <option value="fulltime">Full Time</option>
+                        <option value="internship">Internship</option>
+                        <option value="contract">Contract</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="locationFilter">
+                        <option value="all">All Locations</option>
+                        <option value="remote">Remote</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="US">USA (Global)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="jobs-grid" id="jobsGrid">
+                <!-- Jobs will be populated by JavaScript -->
+            </div>
+
+            <div class="saved-jobs" id="savedJobs">
+                <h3><i class="fas fa-heart"></i> Saved Opportunities</h3>
+                <div class="saved-jobs-list" id="savedJobsList">
+                    <p class="empty-state">No saved jobs yet. Click the heart icon to save!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <div class="logo-icon"><i class="fas fa-rocket"></i></div>
+                        <span class="logo-text">CareerFit<span class="accent">AI</span></span>
+                    </div>
+                    <p>Your AI-powered career guidance assistant</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Features</h4>
+                        <a href="#assessment">Assessment</a>
+                        <a href="#resume">Resume Analyzer</a>
+                        <a href="#roadmap">Learning Roadmap</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Resources</h4>
+                        <a href="#jobs">Job Listings</a>
+                        <a href="#">Career Blog</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CareerFit AI. Built with ❤️ for students.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat Assistant -->
+    <div class="chat-assistant" id="chatAssistant">
+        <button class="chat-toggle" id="chatToggle">
+            <i class="fas fa-robot"></i>
+        </button>
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+                <span>Career Assistant</span>
+                <button class="chat-close" id="chatClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <p>👋 Hi! I'm your Career Assistant. How can I help you today?</p>
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ask me anything about careers...">
+                <button id="chatSend"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal Removed - Using login.html -->
+
+    <!-- PDF.js Library for Resume Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/notifications.js"></script>
+</body>
+
+</html>
