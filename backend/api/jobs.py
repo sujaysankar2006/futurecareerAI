@@ -169,39 +169,35 @@ async def search_real_jobs(
     page: int = 1,
     num_pages: int = 1,
     country: str = "in",
-    date_posted: str = "all"
+    date_posted: str = "all",
+    cursor: str | None = None
 ):
-    """Search for real jobs using JSearch API with deduplication and mock fallback"""
+    """Search live jobs and preserve upstream errors and empty results."""
     result = await job_service.search_jobs(
         query=query,
         location=location,
         page=page,
         num_pages=num_pages,
         country=country,
-        date_posted=date_posted
+        date_posted=date_posted,
+        cursor=cursor
     )
     
-    if result["success"] and result.get("data"):
+    if result["success"]:
         return {
             "success": True,
-            "count": len(result["data"][:30]),
-            "data": result["data"][:30],
+            "count": len(result["data"]),
+            "data": result["data"],
+            "cursor": result.get("cursor"),
             "source": "JSearch",
             "last_updated": datetime.utcnow().isoformat()
         }
     
-    # Fallback to mock data if API fails or returns no results
-    mock_filtered = [j for j in JOBS_DATABASE if query.lower() in j["title"].lower() or query.lower() in j["company"].lower()]
-    if not mock_filtered:
-        mock_filtered = JOBS_DATABASE[:5] # Default to some jobs if no specific match
-
     return {
-        "success": True,
-        "count": len(mock_filtered[:30]),
-        "data": mock_filtered[:30],
-        "source": "Fallback (Mock Data)",
-        "error": result.get("error") if not result["success"] else None,
-        "is_offline": True
+        "success": False,
+        "count": 0,
+        "data": [],
+        "error": result.get("error", "Failed to fetch jobs")
     }
 
 @router.get("/daily-fresh")
@@ -219,32 +215,27 @@ async def get_daily_fresh_jobs():
 async def get_company_jobs(
     company: str,
     locality: str = "in",
-    start: int = 1
+    start: int = 1,
+    cursor: str | None = None
 ):
-    """Get jobs from a specific company using Indeed API"""
+    """Get formatted company jobs from OpenWeb Ninja JSearch."""
     result = await job_service.get_company_jobs(
         company=company,
         locality=locality,
-        start=start
+        start=start,
+        cursor=cursor
     )
     
     if result["success"]:
-        jobs = result.get("data", {})
-        formatted_jobs = []
-        
-        if isinstance(jobs, dict) and "hits" in jobs:
-            for job in jobs["hits"][:20]:
-                formatted_jobs.append(job_service.format_job_listing(job))
-        elif isinstance(jobs, list):
-            for job in jobs[:20]:
-                formatted_jobs.append(job_service.format_job_listing(job))
+        formatted_jobs = result["data"]
         
         return {
             "success": True,
             "company": company,
             "count": len(formatted_jobs),
             "data": formatted_jobs,
-            "source": "Indeed"
+            "source": "JSearch",
+            "cursor": result.get("cursor")
         }
     
     return {"success": False, "error": result.get("error", "Failed to fetch company jobs")}

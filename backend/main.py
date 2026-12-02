@@ -19,7 +19,11 @@ from api.notifications import router as notification_router
 app = FastAPI(
     title="Career Fit AI API",
     description="AI-powered career guidance and placement assistant",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
+    swagger_ui_oauth2_redirect_url="/api/docs/oauth2-redirect",
 )
 
 # CORS middleware
@@ -38,10 +42,6 @@ app.include_router(ai_router, prefix="/api")
 app.include_router(notification_router, prefix="/api")
 app.include_router(general_router, prefix="/api")
 
-# Mount Static Files
-frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
-app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
-
 from db.mongo_manager import mongo_manager
 
 @app.on_event("startup")
@@ -52,10 +52,17 @@ async def startup_db_client():
 async def shutdown_db_client():
     await mongo_manager.disconnect()
 
-@app.get("/")
+@app.get("/api")
 async def root():
     return {"message": "Career Fit AI API", "version": "1.0.0", "status": "active"}
 
 @app.get("/api/health")
 async def health_check():
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
+
+
+# Keep the single-process local workflow, but let the frontend service own static
+# files on Vercel. A backend-only build must not require a sibling directory.
+frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
+if not os.getenv("VERCEL") and os.path.isdir(frontend_path):
+    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")

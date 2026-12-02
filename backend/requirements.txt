@@ -4,21 +4,10 @@
 fastapi>=0.104.0
 uvicorn[standard]>=0.24.0
 
-# Requefastapi
-uvicorn
-pydantic
-python-multipart
-httpx
-openai
-google-generativeai
-python-jose[cryptography]
-passlib[bcrypt]
-bcrypt>=0.0.6
-httpx>=0.25.0
-
 # Request Handling
 python-multipart>=0.0.6
 httpx>=0.25.0
+requests>=2.31.0
 
 # Data Validation
 pydantic>=2.5.0
@@ -26,15 +15,22 @@ pydantic-settings>=2.1.0
 
 # AI/ML
 openai>=1.6.0
+google-genai>=1.0.0
+
+# Authentication
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt>=0.0.6
+google-auth
+google-auth-oauthlib
 
 # Utilities
 python-dotenv>=1.0.0
 
-# PDF Parsing (optional, for production)
-# PyPDF2>=3.0.0
-# python-docx>=1.0.0
-google-auth
-google-auth-oauthlib
+# Resume Parsing
+pypdf>=6.0.0
+python-docx>=1.2.0
 # Database
 motor>=3.3.0
 pymongo>=4.6.0
+SQLAlchemy>=2.0.0

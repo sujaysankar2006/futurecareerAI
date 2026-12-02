@@ -2,7 +2,9 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from typing import Optional
 from datetime import datetime
 import json
+from starlette.concurrency import run_in_threadpool
 from services.ai_service import ai_service
+from services.resume_parser import MAX_RESUME_BYTES, ResumeParseError, extract_resume_text
 from models import UserProfile, ChatMessage
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -26,14 +28,13 @@ async def ai_analyze_resume(
     job_description: Optional[str] = Form(None)
 ):
     """AI-powered resume analysis"""
-    if not file.filename.endswith(('.pdf', '.doc', '.docx', '.txt')):
-        raise HTTPException(status_code=400, detail="Only PDF, DOC, and TXT files are supported")
-    
-    content = await file.read()
-    resume_text = content.decode('utf-8', errors='ignore')
-    
-    if len(resume_text) < 100:
-        raise HTTPException(status_code=400, detail="Resume content too short or unreadable")
+    content = await file.read(MAX_RESUME_BYTES + 1)
+    if len(content) > MAX_RESUME_BYTES:
+        raise HTTPException(status_code=413, detail="Resume must be 5 MB or smaller.")
+    try:
+        resume_text = await run_in_threadpool(extract_resume_text, content, file.filename or "")
+    except ResumeParseError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     
     result = await ai_service.analyze_resume(resume_text, target_role, job_description)
     if result["success"]:
@@ -41,6 +42,8 @@ async def ai_analyze_resume(
             "success": True,
             "filename": file.filename,
             "data": result["data"],
+            "analysis_mode": result.get("analysis_mode", "ai"),
+            "notice": result.get("notice"),
             "analyzed_at": datetime.now().isoformat()
         }
     return {"success": False, "error": result.get("error", "Resume analysis failed")}

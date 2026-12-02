@@ -1,0 +1,7 @@
+{
+  "name": "careerfit-frontend",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m http.server $PORT --bind 127.0.0.1"
+  }
+}

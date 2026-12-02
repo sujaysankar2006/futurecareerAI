@@ -1,6 +1,6 @@
 // ===== Career Fit AI - Enhanced API Integration =====
 
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = '/api';
 
 // ===== API Service =====
 const CareerAPI = {
@@ -212,10 +212,15 @@ const CareerAPI = {
                 method: 'POST',
                 body: formData
             });
-            return await response.json();
+            const result = await response.json();
+            if (!response.ok) {
+                return { success: false, error: typeof result.detail === 'string'
+                    ? result.detail : 'Resume analysis request failed. Check the uploaded file.' };
+            }
+            return result;
         } catch (error) {
             console.error('AI resume analysis error:', error);
-            return null;
+            return { success: false, error: 'Cannot reach the API. Please try again shortly.' };
         }
     }
 };

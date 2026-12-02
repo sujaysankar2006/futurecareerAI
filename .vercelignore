@@ -1,0 +1,10 @@
+.venv/
+backend/path/
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/tests/
+.vscode/
+google_cloud .text
+**/.vercel/

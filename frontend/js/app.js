@@ -578,6 +578,9 @@ function addResultsStyles() {
 }
 
 // ===== Resume Upload =====
+let selectedResumeFile = null;
+let resumeAnalysisInProgress = false;
+
 function initResumeUpload() {
     const uploadArea = document.getElementById('uploadArea');
     const resumeInput = document.getElementById('resumeInput');
@@ -618,6 +621,9 @@ function initResumeUpload() {
 
     // Remove file
     removeFile.addEventListener('click', () => {
+        if (resumeAnalysisInProgress) return;
+        selectedResumeFile = null;
+        window._resumeSkills = [];
         resumeInput.value = '';
         uploadArea.style.display = 'block';
         resumePreview.style.display = 'none';
@@ -636,20 +642,33 @@ function initResumeUpload() {
 }
 
 function handleFileUpload(file) {
-    const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-
-    if (!validTypes.includes(file.type)) {
-        showNotification('Please upload a PDF or DOC file', 'error');
+    if (resumeAnalysisInProgress) return;
+    selectedResumeFile = null;
+    window._resumeSkills = [];
+    document.getElementById('analysisResults').style.display = 'none';
+    document.getElementById('uploadArea').style.display = 'block';
+    document.getElementById('resumePreview').style.display = 'none';
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (!['pdf', 'docx', 'txt'].includes(extension)) {
+        showNotification(extension === 'doc'
+            ? 'Save your DOC resume as DOCX or PDF, then upload it again.'
+            : 'Please upload a PDF, DOCX, or TXT resume.', 'error');
+        return;
+    }
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+        showNotification('Upload a non-empty resume of 5 MB or less.', 'error');
         return;
     }
 
+    selectedResumeFile = file;
     document.getElementById('fileName').textContent = file.name;
     document.getElementById('uploadArea').style.display = 'none';
     document.getElementById('resumePreview').style.display = 'block';
 }
 
 async function analyzeResume() {
-    const resumeInput = document.getElementById('resumeInput');
+    if (resumeAnalysisInProgress) return;
+    const analyzeBtn = document.getElementById('analyzeBtn');
     const jobDescriptionInput = document.getElementById('jobDescription');
     const analysisResults = document.getElementById('analysisResults');
     const scoreCircle = document.getElementById('scoreCircle');
@@ -659,15 +678,19 @@ async function analyzeResume() {
     const recommendationsList = document.getElementById('recommendationsList');
 
     // Check if file is selected
-    if (!resumeInput.files || resumeInput.files.length === 0) {
+    if (!selectedResumeFile) {
         showNotification('Please upload a resume first', 'error');
         return;
     }
 
-    const file = resumeInput.files[0];
+    const file = selectedResumeFile;
     const jobDescription = jobDescriptionInput ? jobDescriptionInput.value.trim() : null;
 
     showNotification('Analyzing resume... This may take up to 30 seconds for deep analysis.', 'info');
+    resumeAnalysisInProgress = true;
+    analyzeBtn.disabled = true;
+    analysisResults.style.display = 'none';
+    window._resumeSkills = [];
 
     try {
         // Call the AI API for analysis
@@ -675,6 +698,14 @@ async function analyzeResume() {
 
         if (result && result.success && result.data) {
             const data = result.data;
+            let analysisNotice = document.getElementById('analysisNotice');
+            if (!analysisNotice) {
+                analysisNotice = document.createElement('p');
+                analysisNotice.id = 'analysisNotice';
+                analysisNotice.setAttribute('role', 'status');
+                analysisResults.prepend(analysisNotice);
+            }
+            analysisNotice.textContent = result.notice || 'AI-generated feedback. Scores are estimates, not hiring predictions.';
 
             // Animate score
             const score = data.ats_score || 0;
@@ -785,40 +816,23 @@ async function analyzeResume() {
             // Run JD skill comparison
             compareJDSkills();
 
-            showNotification('✅ Deep Analysis complete!', 'success');
+            showNotification(result.analysis_mode === 'local'
+                ? 'Resume parsed. Local keyword check complete; Gemini is unavailable.'
+                : 'Resume analysis complete!', 'success');
 
             // If roadmap data is available, show it
             if (data.roadmap) {
                 displayPersonalizedRoadmap(data.roadmap, data.skills_match?.matched || []);
             }
         } else {
-            showNotification('Analysis failed. Please try again.', 'error');
+            showNotification(result?.error || result?.detail || 'Analysis failed. Please try again.', 'error');
         }
     } catch (error) {
         console.error('Resume analysis error:', error);
         showNotification('Server connection failed.', 'error');
-    }
-}
-
-// Helper function to extract text from PDF
-async function extractTextFromPDF(file) {
-    try {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = '';
-
-        // Extract text from all pages
-        for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const textContent = await page.getTextContent();
-            const pageText = textContent.items.map(item => item.str).join(' ');
-            fullText += pageText + '\n';
-        }
-
-        return fullText;
-    } catch (error) {
-        console.error('PDF extraction error:', error);
-        throw new Error('Failed to extract text from PDF');
+    } finally {
+        resumeAnalysisInProgress = false;
+        analyzeBtn.disabled = false;
     }
 }
 

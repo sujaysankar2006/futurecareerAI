@@ -2,29 +2,36 @@
 AI Service - Integrates with Google Gemini for intelligent career analysis and recommendations
 """
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
+from dotenv import load_dotenv
+from pathlib import Path
+from schemas.resume_schemas import ResumeAnalysis
+import re
 from typing import Dict, List, Optional
 import json
 import os
 
 class AIService:
     def __init__(self):
-        # Configuration
-        self.api_key = "AIzaSyD_3VlLqilw_ZUi5nG6NKzS6LUacIlEeYk"
-        
-        try:
-            genai.configure(api_key=self.api_key)
-            self.model = genai.GenerativeModel(
-                model_name="gemini-1.5-pro",
-                generation_config={
-                    "temperature": 0.3,
-                    "max_output_tokens": 2048
-                }
+        load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+        self.api_key = os.getenv("GEMINI_API_KEY", "")
+        self.model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+
+    async def _generate_content(self, prompt: str, json_response: bool = False):
+        config = {"temperature": 0.3, "max_output_tokens": 8192}
+        if json_response:
+            config["response_mime_type"] = "application/json"
+        async with genai.Client(
+            api_key=self.api_key,
+            http_options=types.HttpOptions(
+                timeout=30000, retry_options=types.HttpRetryOptions(attempts=1)
             )
-        except Exception as e:
-            print(f"Error configuring Google AI: {e}")
-            self.model = None
-    
+        ).aio as client:
+            return await client.models.generate_content(
+                model=self.model_name, contents=prompt, config=config
+            )
+
     async def analyze_resume(self, resume_text: str, target_role: str = "software developer", job_description: Optional[str] = None) -> Dict:
         """Analyze resume using Gemini with comprehensive ATS scoring and detailed feedback"""
         try:
@@ -95,10 +102,10 @@ class AIService:
             Return ONLY valid JSON.
             """
             
-            if not self.model:
-                return self._get_fallback_analysis(resume_text, target_role)
+            if not self.api_key:
+                return self._get_fallback_analysis(resume_text, target_role, job_description)
             
-            response = self.model.generate_content(prompt)
+            response = await self._generate_content(prompt, json_response=True)
             result_text = response.text.replace("```json", "").replace("```", "").strip()
             
             # Start of JSON might be somewhere in the text if model chats a bit
@@ -107,25 +114,38 @@ class AIService:
             if start_idx != -1 and end_idx != -1:
                 result_text = result_text[start_idx:end_idx]
                 
-            result = json.loads(result_text)
-            return {"success": True, "data": result}
+            result = ResumeAnalysis.model_validate(json.loads(result_text)).model_dump()
+            return {"success": True, "data": result, "analysis_mode": "ai"}
         
         except Exception as e:
-            print(f"AI Analysis Error: {e}")
-            # Return fallback analysis on error
-            return self._get_fallback_analysis(resume_text, target_role)
+            print(f"AI analysis unavailable: {type(e).__name__}")
+            result = self._get_fallback_analysis(resume_text, target_role, job_description)
+            details = getattr(e, "details", {})
+            error = details.get("error", {}) if isinstance(details, dict) else {}
+            reasons = [item.get("reason") for item in error.get("details", [])
+                       if isinstance(item, dict)] if isinstance(error, dict) else []
+            if "API_KEY_INVALID" in reasons or getattr(e, "code", None) in (401, 403):
+                result["notice"] = "Gemini authentication failed. " + result["notice"]
+            elif getattr(e, "code", None) == 429:
+                result["notice"] = "Gemini quota or rate limit reached. " + result["notice"]
+            return result
     
-    def _get_fallback_analysis(self, resume_text: str, target_role: str) -> Dict:
+    def _get_fallback_analysis(self, resume_text: str, target_role: str, job_description: Optional[str] = None) -> Dict:
         """Provide intelligent fallback analysis when AI is unavailable"""
         # Extract skills using keyword matching
         common_skills = [
             'Python', 'JavaScript', 'Java', 'C++', 'React', 'Node.js', 
             'SQL', 'MongoDB', 'Git', 'Docker', 'AWS', 'Azure', 'Kubernetes',
             'TypeScript', 'Angular', 'Vue', 'Django', 'Flask', 'FastAPI',
-            'HTML', 'CSS', 'REST API', 'GraphQL', 'PostgreSQL', 'MySQL'
+            'HTML', 'CSS', 'REST API', 'GraphQL', 'PostgreSQL', 'MySQL',
+            'CI/CD', 'Testing', 'Agile', 'Microservices', 'Redis', 'Message Queues',
+            'State Management', 'Webpack', 'Machine Learning', 'TensorFlow', 'Pandas', 'Scikit-learn'
         ]
         
-        found_skills = [skill for skill in common_skills if skill.lower() in resume_text.lower()]
+        def has_skill(text: str, skill: str) -> bool:
+            return bool(re.search(r"(?<!\w)" + re.escape(skill) + r"(?!\w)", text, re.IGNORECASE))
+
+        found_skills = [skill for skill in common_skills if has_skill(resume_text, skill)]
         
         # Determine missing skills based on target role
         role_skill_map = {
@@ -137,10 +157,14 @@ class AIService:
         }
         
         missing = role_skill_map.get(target_role.lower(), ['Docker', 'AWS', 'CI/CD', 'Testing'])
+        if job_description:
+            missing = [skill for skill in common_skills if has_skill(job_description, skill)]
         missing_keywords = [skill for skill in missing if skill not in found_skills]
+        matched = [skill for skill in missing if skill in found_skills]
+        match_score = round(100 * len(matched) / len(missing)) if missing else 0
         
         # Calculate ATS score
-        ats_score = min(95, 50 + len(found_skills) * 3)
+        ats_score = match_score
         
         # Generate roadmap
         roadmap = {
@@ -171,9 +195,12 @@ class AIService:
         
         return {
             "success": True,
+            "analysis_mode": "local",
+            "notice": "Gemini analysis is unavailable. Showing a local keyword check; the score is keyword coverage, not an ATS prediction.",
             "data": {
                 "ats_score": ats_score,
-                "skills": found_skills if found_skills else ['Python', 'JavaScript', 'SQL'],
+                "skills": found_skills,
+                "skills_match": {"score": match_score, "matched": found_skills, "missing": missing_keywords, "partial": []},
                 "missing_keywords": missing_keywords,
                 "recommendations": [
                     "Add quantifiable achievements (e.g., 'Improved performance by 40%')",
@@ -182,7 +209,7 @@ class AIService:
                     "List relevant projects with tech stack details",
                     "Include certifications if any"
                 ],
-                "assessment": f"Your resume shows {'strong' if ats_score > 70 else 'moderate'} potential for {target_role} roles. Focus on adding the missing keywords and quantifiable achievements.",
+                "assessment": f"Local keyword check for {target_role}: {len(matched)} of {len(missing)} expected keywords found. This does not predict shortlisting.",
                 "roadmap": roadmap
             }
         }
@@ -198,7 +225,7 @@ class AIService:
             Response:
             """
             
-            if not self.model:
+            if not self.api_key:
                 return {
                     "success": True,
                     "data": {
@@ -206,7 +233,7 @@ class AIService:
                     }
                 }
             
-            response = self.model.generate_content(prompt)
+            response = await self._generate_content(prompt)
             return {
                 "success": True, 
                 "data": {

@@ -12,6 +12,7 @@ from google.auth.transport import requests
 from pydantic import BaseModel
 import os
 import json
+from urllib.parse import urlencode
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -112,7 +113,7 @@ async def google_auth_callback(request: Request):
         flow = Flow.from_client_config(
             client_config,
             scopes=['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/userinfo.profile'],
-            redirect_uri="http://localhost:8000/api/auth/google/callback"
+            redirect_uri=str(request.url_for("google_auth_callback"))
         )
 
         # Exchange the authorization code for a token
@@ -139,7 +140,11 @@ async def google_auth_callback(request: Request):
         )
 
         # Redirect to frontend with token and name
-        driver_url = f"http://localhost:3000/index.html?token={access_token}&name={user.get('full_name', 'User')}&email={user.get('email', '')}"
+        driver_url = "/index.html?" + urlencode({
+            "token": access_token,
+            "name": user.get("full_name", "User"),
+            "email": user.get("email", ""),
+        })
         return RedirectResponse(url=driver_url)
 
     except Exception as e:
